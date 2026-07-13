@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #f4f7f6; 
+            margin: 0; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            padding-top: 50px; 
+        }
+        .logo { width: 200px; margin-bottom: 30px; }
+        h1 { color: #003366; margin-bottom: 40px; }
+        .btn-container { display: flex; gap: 25px; }
+        
+        .btn {
+            padding: 25px 50px;
+            font-size: 20px;
+            font-weight: bold;
+            text-decoration: none;
+            color: #ffffff;
+            background-color: #003366; /* الكحلي */
+            border: 2px solid #90EE90; /* الأخضر الفاتح */
+            border-radius: 15px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .btn:hover { 
+            background-color: #90EE90; /* الأخضر الفاتح عند التحويم */
+            color: #003366;
+            border-color: #003366;
+            transform: translateY(-5px);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ضع هنا ملف الشعار الخاص بك -->
+    <img src="logo.png" alt="شعار جار الخليج" class="logo">
+    
+    <h1>لوحة التحكم الرئيسية</h1>
+    
+    <div class="btn-container">
+        <a href="employees.html" class="btn">شؤون الموظفين</a>
+        <a href="quotes.html" class="btn">عروض الأسعار</a>
+    </div>
+
+</body>
+</html>
