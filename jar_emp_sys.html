@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نظام الرواتب - جار الخليج للصناعة</title>
+<style>
+:root{--navy:#17365d;--blue:#1f4e78;--light:#eef4f9;--line:#d9e1ea;--bg:#f4f7fb;--green:#166534;--red:#b91c1c;--gold:#b7791f}
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:#1f2937}
+header{height:72px;background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;padding:0 24px;display:flex;align-items:center;justify-content:space-between}
+header h1{margin:0;font-size:21px}header small{opacity:.85}
+.layout{display:grid;grid-template-columns:245px 1fr;min-height:calc(100vh - 72px)}
+aside{background:#fff;border-left:1px solid var(--line);padding:14px}
+aside button{width:100%;border:0;background:transparent;padding:11px 12px;border-radius:8px;text-align:right;font-weight:700;color:var(--navy);cursor:pointer;margin:2px 0}
+aside button.active,aside button:hover{background:#eaf1f8}
+main{padding:20px;overflow:auto}.page{display:none}.page.active{display:block}
+.page-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.page-head h2{margin:0;color:var(--navy)}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}.card,.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:0 2px 8px rgba(23,54,93,.05)}
+.card .label{font-size:12px;color:#64748b}.card .value{font-size:25px;font-weight:900;color:var(--navy);margin-top:6px}
+.panel{margin-bottom:16px}.panel h3{margin:0 0 14px;color:var(--navy)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}label{font-size:12px;font-weight:700;color:#475569}
+input,select,textarea{width:100%;padding:9px;border:1px solid var(--line);border-radius:7px;margin-top:5px;font-family:inherit}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:0;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer}.primary{background:var(--blue);color:#fff}.secondary{background:#e9eef5;color:var(--navy)}.success{background:#dcfce7;color:var(--green)}.danger{background:#fee2e2;color:var(--red)}
+.table-wrap{overflow:auto;max-height:560px;border:1px solid var(--line);border-radius:9px}table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}th{background:var(--blue);color:#fff;position:sticky;top:0}tr:nth-child(even) td{background:#fafcff}
+.badge{display:inline-block;padding:4px 8px;border-radius:20px;font-size:11px;font-weight:700}.ok{background:#dcfce7;color:#166534}.warn{background:#fef3c7;color:#92400e}
+.notice{padding:10px;border-radius:8px;background:#fff7db;border:1px solid #ead684;margin-bottom:12px}
+.report-toolbar{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:12px}
+.report-header,.report-footer{display:none}.summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}.summary-grid div{border:1px solid var(--line);padding:10px;border-radius:8px;text-align:center}.summary-grid b{display:block;color:var(--navy);font-size:18px;margin-top:3px}
+.signature{display:flex;justify-content:space-between;margin-top:34px}.signature span{width:30%;text-align:center;border-top:1px solid #555;padding-top:8px}
+@media(max-width:1000px){.cards,.grid,.report-toolbar{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.layout{grid-template-columns:1fr}aside{display:flex;overflow:auto}aside button{min-width:145px}.cards,.grid,.report-toolbar{grid-template-columns:1fr}}
+@media print{
+ body{background:#fff}header,aside,.no-print{display:none!important}.layout{display:block}main{padding:0}.page{display:none!important}.page.print-page{display:block!important}.panel{border:0;box-shadow:none;padding:0}.table-wrap{max-height:none;overflow:visible;border:0}
+ th{position:static;background:#17365d!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}td,th{font-size:10px;padding:6px}
+ .report-header{display:flex!important;justify-content:space-between;border-bottom:3px solid #17365d;padding-bottom:10px;margin-bottom:12px}.report-header .company{font-size:20px;font-weight:900;color:#17365d}.report-header .meta{text-align:left;font-size:10px;line-height:1.7}
+ .report-footer{display:flex!important;justify-content:space-between;border-top:1px solid #999;margin-top:18px;padding-top:6px;font-size:9px;color:#555}
+ .summary-grid{display:grid!important}.signature{page-break-inside:avoid}tr{page-break-inside:avoid}
+ @page{size:A4 landscape;margin:10mm}
+}
+</style>
+
+<style id="modern-ui-upgrade">
+:root{
+ --navy:#102a43;--blue:#2f6ea5;--soft:#eef5fb;--bg:#f5f7fb;--card:#fff;
+ --line:#e3e8ef;--text:#243447;--muted:#718096;--shadow:0 12px 30px rgba(16,42,67,.08);
+}
+body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:linear-gradient(180deg,#f8fafc,#f3f6fa);color:var(--text)}
+header{height:78px;padding:0 28px;background:linear-gradient(135deg,#102a43,#214f78);box-shadow:0 8px 24px rgba(16,42,67,.18);position:sticky;top:0;z-index:20}
+header h1{font-size:21px;font-weight:800}header small{opacity:.8}
+.layout{grid-template-columns:270px 1fr}
+aside{background:rgba(255,255,255,.94);backdrop-filter:blur(12px);padding:18px 14px;position:sticky;top:78px;height:calc(100vh - 78px)}
+aside button{padding:12px 14px;border-radius:12px;margin:3px 0;transition:.18s;font-weight:750}
+aside button:hover{background:#f0f5fa;transform:translateX(-2px)}
+aside button.active{background:linear-gradient(135deg,#102a43,#2f6ea5);color:#fff;box-shadow:0 8px 18px rgba(47,110,165,.22)}
+main{padding:26px}.page{animation:fadeIn .2s ease}@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.page-head h2{font-size:24px;font-weight:850;color:#102a43}
+.card,.panel{border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);background:rgba(255,255,255,.97)}
+.card{padding:18px}.card .value{font-size:26px;color:#102a43}.card .label{color:var(--muted);font-weight:700}
+.panel{padding:20px;margin-bottom:18px}.panel h3{font-size:18px;color:#102a43}
+.grid{gap:14px}label{font-size:12px;font-weight:800;color:#526273}
+input,select,textarea{padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:#fff;transition:.18s}
+input:focus,select:focus,textarea:focus{border-color:#8bb6dc;box-shadow:0 0 0 4px rgba(47,110,165,.1);outline:none}
+.btn{border-radius:11px;padding:10px 15px;transition:.18s}.btn:hover{transform:translateY(-1px)}
+.primary{background:linear-gradient(135deg,#102a43,#2f6ea5);box-shadow:0 7px 16px rgba(47,110,165,.2)}
+.secondary{background:#edf2f7}.success{background:#e2f5eb}
+.table-wrap{border-radius:14px;border-color:var(--line);background:#fff}
+table{border-collapse:separate;border-spacing:0}
+th,td{padding:11px 10px}
+th{background:linear-gradient(135deg,#102a43,#2f6ea5);font-weight:800}
+tr:hover td{background:#f3f8fc}
+.notice{border-radius:12px;padding:12px 14px}
+.summary-grid div{border-radius:12px;background:#fbfdff}
+@media(max-width:800px){
+ .layout{grid-template-columns:1fr}aside{position:static;height:auto;display:flex;overflow:auto;border-left:0;border-bottom:1px solid var(--line)}
+ aside button{min-width:150px;justify-content:center}main{padding:16px}
+}
+@media(max-width:580px){.cards,.grid,.summary-grid{grid-template-columns:1fr}.page-head{flex-direction:column;align-items:flex-start}.panel{padding:15px}}
+@media print{
+ body{background:#fff}
+ .report-header{border-bottom:3px solid #102a43!important}
+ .report-header .company{color:#102a43!important}
+ th{background:#102a43!important}
+ .panel{box-shadow:none!important}
+}
+</style>
+
+</head>
+<body>
+<header><div><h1>نظام إدارة الرواتب</h1><small>شركة جار الخليج للصناعة</small></div><div id="clock"></div></header>
+<div class="layout">
+<aside class="no-print">
+<button class="active" data-page="dashboard">لوحة التحكم</button>
+<button data-page="employees">الموظفون</button>
+<button data-page="bulk">إضافة جماعية</button>
+<button data-page="periods">الفترات الشهرية</button>
+<button data-page="inputs">المدخلات الشهرية</button>
+<button data-page="deductions">الخصومات الشهرية</button>
+<button data-page="payroll">معالجة المسير</button>
+<button data-page="reports">مركز التقارير</button>
+<button data-page="payslip">كشف راتب</button>
+<button data-page="settings">الإعدادات</button>
+<button data-page="backup">النسخ الاحتياطي</button>
+</aside>
+<main>
+<section id="dashboard" class="page active">
+<div class="page-head"><h2>لوحة التحكم</h2><button class="btn primary" onclick="createCurrentPeriod()">إنشاء مسير الشهر الحالي</button></div>
+<div class="cards"><div class="card"><div class="label">الموظفون النشطون</div><div class="value" id="dEmp">0</div></div><div class="card"><div class="label">إجمالي الرواتب الثابتة</div><div class="value" id="dFixed">0</div></div><div class="card"><div class="label">صافي آخر مسير</div><div class="value" id="dNet">0</div></div><div class="card"><div class="label">إجمالي الاستقطاعات</div><div class="value" id="dDed">0</div></div></div>
+<div class="panel"><h3>ملخص الموظفين</h3><div id="dashboardInfo"></div></div>
+</section>
+
+<section id="employees" class="page">
+<div class="page-head"><div><h2>الموظفون</h2><div style="color:#718096;font-size:13px;margin-top:5px">إدارة بيانات الموظفين والرواتب الثابتة</div></div></div>
+<div class="panel"><div class="grid">
+<label>الرقم الوظيفي<input id="eCode"></label><label>اسم الموظف<input id="eName"></label><label>رقم الهوية/الإقامة<input id="eId"></label><label>الجنسية<input id="eNat"></label>
+<label>الجنس<select id="eGender"><option>ذكر</option><option>انثى</option></select></label><label>تاريخ الميلاد<input id="eBirth" type="date"></label><label>المهنة<input id="eJob"></label><label>تاريخ الالتحاق<input id="eJoin" type="date"></label>
+<label>الراتب الأساسي<input id="eBasic" type="number"></label><label>بدل السكن<input id="eHousing" type="number"></label><label>عمولة ثابتة<input id="eCommission" type="number"></label><label>بدلات أخرى<input id="eOther" type="number"></label>
+<label>الآيبان<input id="eIban"></label><label>البنك<input id="eBank"></label><label>خاضع للتأمينات<select id="eGosi"><option value="yes">نعم</option><option value="no">لا</option></select></label><label>الحالة<select id="eStatus"><option value="active">على رأس العمل</option><option value="ended">منتهي الخدمة</option></select></label>
+</div><div class="actions" style="margin-top:12px"><button class="btn primary" onclick="saveEmployee()">حفظ التغييرات</button><button class="btn secondary" onclick="clearEmployee()">إدخال جديد</button></div></div>
+<div class="panel"><div class="grid"><label>بحث<input id="employeeSearch" oninput="renderEmployees()"></label><label>الجنسية<select id="employeeNatFilter" onchange="renderEmployees()"></select></label><label>المهنة<select id="employeeJobFilter" onchange="renderEmployees()"></select></label></div><div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>الرقم</th><th>الاسم</th><th>الهوية</th><th>الجنسية</th><th>المهنة</th><th>الأساسي</th><th>السكن</th><th>العمولة</th><th>البدلات</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody id="employeesTable"></tbody></table></div></div>
+</section>
+
+<section id="bulk" class="page"><div class="page-head"><h2>إضافة الموظفين بشكل جماعي</h2></div><div class="panel"><div class="notice">الصق البيانات من Excel أو ارفع CSV. ترتيب الأعمدة: الرقم، الاسم، الهوية، الجنسية، الجنس، تاريخ الميلاد، المهنة، تاريخ الالتحاق، الأساسي، السكن، العمولة، البدلات الأخرى، الآيبان، البنك.</div><div class="actions"><button class="btn secondary" onclick="downloadTemplate()">تحميل نموذج CSV</button><label class="btn secondary">رفع CSV<input type="file" accept=".csv" style="display:none" onchange="loadCsv(event)"></label></div><textarea id="bulkText" style="min-height:220px;margin-top:12px"></textarea><div class="actions" style="margin-top:12px"><button class="btn primary" onclick="previewBulk()">فحص ومعاينة</button><button class="btn success" onclick="importBulk()">إضافة السجلات الجاهزة</button></div></div><div class="panel"><div class="table-wrap"><table><thead><tr><th>الرقم</th><th>الاسم</th><th>الهوية</th><th>الجنسية</th><th>المهنة</th><th>الأساسي</th><th>النتيجة</th></tr></thead><tbody id="bulkPreview"></tbody></table></div></div></section>
+
+<section id="periods" class="page"><div class="page-head"><h2>الفترات الشهرية</h2></div><div class="panel"><div class="grid"><label>الشهر<select id="pMonth"></select></label><label>السنة<input id="pYear" type="number"></label></div><div class="actions" style="margin-top:12px"><button class="btn primary" onclick="createPeriod()">إنشاء فترة</button></div></div><div class="panel"><div class="table-wrap"><table><thead><tr><th>الفترة</th><th>الحالة</th><th>الموظفون</th><th>الاستحقاقات</th><th>الاستقطاعات</th><th>الصافي</th></tr></thead><tbody id="periodsTable"></tbody></table></div></div></section>
+
+<section id="inputs" class="page"><div class="page-head"><div><h2>المدخلات الشهرية</h2><div style="color:#718096;font-size:13px;margin-top:5px">تسجيل الإضافي والغياب والعمولات والتسويات</div></div></div><div class="panel"><div class="grid"><label>الفترة<select id="iPeriod"></select></label><label>الموظف<select id="iEmployee" onchange="loadInput()"></select></label><label>أيام الغياب<input id="iAbs" type="number" step=".5"></label><label>إجازة بدون راتب<input id="iUnpaid" type="number" step=".5"></label><label>ساعات إضافية<input id="iOt" type="number" step=".5"></label><label>عمولة إضافية<input id="iComm" type="number"></label><label>حافز<input id="iBonus" type="number"></label><label>بدل إضافي<input id="iExtra" type="number"></label><label>سلفة<input id="iLoan" type="number"></label><label>جزاء<input id="iPenalty" type="number"></label><label>خصم آخر<input id="iOtherDed" type="number"></label><label>تسوية موجبة<input id="iPos" type="number"></label><label>تسوية سالبة<input id="iNeg" type="number"></label></div><div class="actions" style="margin-top:12px"><button class="btn primary" onclick="saveInput()">حفظ المدخلات</button></div></div></section>
+
+
+<section id="deductions" class="page">
+<div class="page-head">
+  <h2>الخصومات الشهرية</h2>
+  <div class="actions no-print">
+    <button class="btn secondary" onclick="printPage('deductions')">طباعة التقرير</button>
+    <button class="btn secondary" onclick="exportDeductionsCsv()">تصدير CSV</button>
+  </div>
+</div>
+
+<div class="panel no-print">
+  <h3>إضافة خصم جديد</h3>
+  <div class="grid">
+    <label>الفترة<select id="dPeriod"></select></label>
+    <label>الموظف<select id="dEmployee"></select></label>
+    <label>نوع الخصم
+      <select id="dType">
+        <option value="جزاء">جزاء</option>
+        <option value="سلفة">سلفة</option>
+        <option value="غياب">غياب</option>
+        <option value="تأخير">تأخير</option>
+        <option value="تلف أو فقد">تلف أو فقد</option>
+        <option value="مخالفة">مخالفة</option>
+        <option value="خصم إداري">خصم إداري</option>
+        <option value="أخرى">أخرى</option>
+      </select>
+    </label>
+    <label>قيمة الخصم<input id="dAmount" type="number" min="0" step="0.01"></label>
+    <label>تاريخ الخصم<input id="dDate" type="date"></label>
+    <label>رقم المرجع<input id="dReference"></label>
+    <label style="grid-column:span 2">سبب الخصم<textarea id="dReason"></textarea></label>
+  </div>
+  <div class="actions" style="margin-top:12px">
+    <button class="btn primary" onclick="saveDeduction()">حفظ الخصم</button>
+    <button class="btn secondary" onclick="clearDeductionForm()">إدخال جديد</button>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="report-header">
+    <div><div class="company">${data.settings.company}</div><div>${data.settings.city}</div><div>السجل التجاري: ${data.settings.cr||""}</div><div>الجوال: ${data.settings.mobile||""} | البريد: ${data.settings.email||""}</div></div>
+    <div class="meta">تقرير الخصومات الشهرية<br>تاريخ الطباعة: ${new Date().toLocaleDateString('ar-SA')}</div>
+  </div>
+  <h3 style="text-align:center">تقرير الخصومات الشهرية</h3>
+
+  <div class="grid no-print">
+    <label>الفترة<select id="dFilterPeriod" onchange="renderDeductions()"></select></label>
+    <label>نوع الخصم<select id="dFilterType" onchange="renderDeductions()">
+      <option value="">الكل</option>
+      <option>جزاء</option><option>سلفة</option><option>غياب</option><option>تأخير</option>
+      <option>تلف أو فقد</option><option>مخالفة</option><option>خصم إداري</option><option>أخرى</option>
+    </select></label>
+    <label>بحث<input id="dSearch" oninput="renderDeductions()"></label>
+  </div>
+
+  <div class="summary-grid" id="deductionSummary"></div>
+  <div class="table-wrap" style="margin-top:12px">
+    <table>
+      <thead><tr>
+        <th>م</th><th>الفترة</th><th>الرقم الوظيفي</th><th>الموظف</th><th>نوع الخصم</th>
+        <th>القيمة</th><th>التاريخ</th><th>المرجع</th><th>السبب</th><th class="no-print">إجراءات</th>
+      </tr></thead>
+      <tbody id="deductionsTable"></tbody>
+      <tfoot id="deductionsFoot"></tfoot>
+    </table>
+  </div>
+
+  <div class="signature"><span>إعداد مسؤول الرواتب</span><span>مراجعة المحاسب</span><span>اعتماد الإدارة</span></div>
+  <div class="report-footer"><span>${data.settings.company} | س.ت ${data.settings.cr||""}</span><span>${data.settings.mobile||""} | ${data.settings.email||""}</span></div>
+</div>
+</section>
+
+<section id="payroll" class="page"><div class="page-head"><h2>معالجة المسير</h2><div class="actions no-print"><button class="btn primary" onclick="processPayroll()">معالجة المسير آلياً</button><button class="btn success" onclick="approvePayroll()">اعتماد</button><button class="btn secondary" onclick="printPage('payroll')">طباعة احترافية</button></div></div><div class="panel"><div class="grid"><label>الفترة<select id="payPeriod" onchange="renderPayroll()"></select></label><label>بحث<input id="paySearch" oninput="renderPayroll()"></label><label>الجنسية<select id="payNat" onchange="renderPayroll()"></select></label><label>المهنة<select id="payJob" onchange="renderPayroll()"></select></label></div><div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>م</th><th>الموظف</th><th>الأساسي</th><th>الثابت</th><th>الإضافي</th><th>المتغير</th><th>الاستحقاقات</th><th>الغياب</th><th>خصومات أخرى</th><th>التأمينات</th><th>الصافي</th></tr></thead><tbody id="payrollTable"></tbody><tfoot id="payrollFoot"></tfoot></table></div></div></section>
+
+<section id="reports" class="page"><div class="page-head"><div><h2>مركز التقارير</h2><div style="color:#718096;font-size:13px;margin-top:5px">تقارير إدارية وتشغيلية قابلة للطباعة والتصدير</div></div></div><div class="panel no-print"><div class="report-toolbar"><label>الفترة<select id="rPeriod"></select></label><label>نوع التقرير<select id="rType"><option value="summary">ملخص تنفيذي</option><option value="detailed">مسير تفصيلي</option><option value="deductions">الاستقطاعات</option><option value="overtime">العمل الإضافي</option><option value="bank">التحويل البنكي</option><option value="gosi">التأمينات الاجتماعية</option><option value="employees">سجل الموظفين</option><option value="nationality">تحليل حسب الجنسية</option><option value="jobs">تحليل حسب المهنة</option></select></label><label>الجنسية<select id="rNat"></select></label><label>المهنة<select id="rJob"></select></label><label>بحث<input id="rSearch"></label></div><div class="actions"><button class="btn primary" onclick="generateReport()">توليد التقرير</button><button class="btn secondary" onclick="printPage('reports')">طباعة احترافية</button><button class="btn secondary" onclick="exportReport()">تصدير CSV</button></div></div><div class="panel" id="reportContent"></div></section>
+
+<section id="payslip" class="page"><div class="page-head"><h2>كشف راتب</h2></div><div class="panel no-print"><div class="grid"><label>الفترة<select id="sPeriod"></select></label><label>الموظف<select id="sEmployee"></select></label></div><div class="actions" style="margin-top:12px"><button class="btn primary" onclick="generatePayslip()">عرض</button><button class="btn secondary" onclick="printPage('payslip')">طباعة احترافية</button></div></div><div class="panel" id="slipContent"></div></section>
+
+
+<section id="settings" class="page">
+<div class="page-head">
+  <div>
+    <h2>الإعدادات والتحكم</h2>
+    <div style="color:#718096;font-size:13px;margin-top:5px">تحكم شامل في سياسات الرواتب والطباعة والأمان والتشغيل</div>
+  </div>
+</div>
+
+<div class="panel">
+  <h3>بيانات الشركة</h3>
+  <div class="grid">
+    <label>اسم الشركة<input id="setCompany"></label>
+    <label>رقم السجل التجاري<input id="setCr"></label>
+    <label>جوال الشركة<input id="setMobile"></label>
+    <label>البريد الإلكتروني<input id="setEmail"></label>
+    <label>المدينة<input id="setCity"></label>
+    <label>العنوان التفصيلي<input id="setAddress"></label>
+    <label>العملة<input id="setCurrency"></label>
+    <label>ملاحظة تذييل التقارير<input id="setFooter"></label>
+  </div>
+</div>
+
+<div class="panel">
+  <h3>سياسات احتساب الرواتب</h3>
+  <div class="grid">
+    <label>أيام الشهر القياسية<input id="setDays" type="number"></label>
+    <label>ساعات العمل اليومية<input id="setHours" type="number"></label>
+    <label>نسبة تأمينات الموظف %<input id="setGosi" type="number" step=".01"></label>
+    <label>نسبة زيادة الإضافي %<input id="setOt" type="number" step=".01"></label>
+    <label>الحد الأقصى لساعات الإضافي<input id="setMaxOt" type="number"></label>
+    <label>عدد المنازل العشرية<select id="setRounding"><option value="0">0</option><option value="2">2</option></select></label>
+    <label>السماح بصافي راتب سالب<select id="setNegative"><option value="no">لا</option><option value="yes">نعم</option></select></label>
+    <label>نوع الخصم الافتراضي<select id="setDefaultDeduction"><option>جزاء</option><option>سلفة</option><option>غياب</option><option>تأخير</option><option>تلف أو فقد</option><option>مخالفة</option><option>خصم إداري</option><option>أخرى</option></select></label>
+  </div>
+</div>
+
+<div class="panel">
+  <h3>إدارة الفترات والاعتمادات</h3>
+  <div class="grid">
+    <label>اشتراط اعتماد المسير<select id="setRequireApproval"><option value="yes">نعم</option><option value="no">لا</option></select></label>
+    <label>إقفال المسير بعد الاعتماد<select id="setLockApproval"><option value="yes">نعم</option><option value="no">لا</option></select></label>
+    <label>بادئة رقم المسير<input id="setPayrollPrefix"></label>
+    <label>بادئة رقم كشف الراتب<input id="setPayslipPrefix"></label>
+  </div>
+</div>
+
+<div class="panel">
+  <h3>إعدادات الطباعة والتقارير</h3>
+  <div class="grid">
+    <label>اتجاه طباعة التقارير<select id="setOrientation"><option value="landscape">أفقي</option><option value="portrait">رأسي</option></select></label>
+    <label>إظهار هوية الشركة<select id="setShowLogo"><option value="yes">نعم</option><option value="no">لا</option></select></label>
+    <label>التوقيع الأول<input id="setSignature1"></label>
+    <label>التوقيع الثاني<input id="setSignature2"></label>
+    <label>التوقيع الثالث<input id="setSignature3"></label>
+  </div>
+</div>
+
+<div class="panel">
+  <h3>النسخ الاحتياطي والتنبيهات</h3>
+  <div class="grid">
+    <label>تنبيه النسخ الاحتياطي التلقائي<select id="setAutoBackup"><option value="yes">نعم</option><option value="no">لا</option></select></label>
+    <label>مدة التنبيه بعد آخر نسخة بالأيام<input id="setBackupDays" type="number" value="7"></label>
+  </div>
+  <div class="notice" id="settingsNotice" style="margin-top:14px"></div>
+</div>
+
+<div class="panel">
+  <h3>قوالب خصومات سريعة</h3>
+  <div class="grid">
+    <label>اسم القالب<input id="quickDedName" placeholder="مثال: تأخير ساعة"></label>
+    <label>القيمة الافتراضية<input id="quickDedAmount" type="number"></label>
+    <label>النوع<select id="quickDedType"><option>جزاء</option><option>سلفة</option><option>غياب</option><option>تأخير</option><option>تلف أو فقد</option><option>مخالفة</option><option>خصم إداري</option><option>أخرى</option></select></label>
+  </div>
+  <div class="actions" style="margin-top:12px">
+    <button class="btn primary" onclick="addQuickDeductionTemplate()">إضافة القالب</button>
+  </div>
+  <div class="table-wrap" style="margin-top:14px">
+    <table><thead><tr><th>القالب</th><th>النوع</th><th>القيمة</th><th>إجراء</th></tr></thead><tbody id="quickDeductionTemplates"></tbody></table>
+  </div>
+</div>
+
+<div class="panel">
+  <h3>سجل النشاط</h3>
+  <div class="actions no-print" style="margin-bottom:12px">
+    <button class="btn secondary" onclick="clearActivityLog()">مسح السجل</button>
+  </div>
+  <div class="table-wrap">
+    <table><thead><tr><th>التاريخ والوقت</th><th>العملية</th><th>التفاصيل</th></tr></thead><tbody id="activityLogTable"></tbody></table>
+  </div>
+</div>
+
+<div class="actions">
+  <button class="btn primary" onclick="saveSettings()">حفظ جميع الإعدادات</button>
+  <button class="btn secondary" onclick="resetSettingsDefaults()">استعادة الإعدادات الافتراضية</button>
+</div>
+</section>
+
+
+<section id="backup" class="page"><div class="page-head"><h2>النسخ الاحتياطي</h2></div><div class="panel"><div class="actions"><button class="btn primary" onclick="backup()">تنزيل نسخة احتياطية</button><label class="btn secondary">استعادة<input type="file" accept=".json" style="display:none" onchange="restore(event)"></label></div></div></section>
+</main></div>
+<script>
+const seededEmployees=[{"code": "EMP-001", "name": "زكريا علي عبده علي عوض", "id": "2502052489", "nationality": "اليمن", "gender": "ذكر", "birth": "1998-04-03", "basic": 2000.0, "housing": 0.0, "commissionFixed": 0.0, "other": 0.0, "job": "سائق حافلة", "join": "2026-05-11", "gosiEligible": false, "transport": 0, "iban": "", "bank": "", "status": "active", "notes": ""}, {"code": "EMP-002", "name": "سالم محمد سالم محمد", "id": "2614966113", "nationality": "مصر", "gender": "ذكر", "birth": "2003-03-04", "basic": 2000.0, "housing": 0.0, "commissionFixed": 0.0, "other": 0.0, "job": "بائع", "join": "2026-03-05", "gosiEligible": true, "transport": 0, "iban": "", "bank": "", "status": "active", "notes": ""}, {"code": "EMP-003", "name": "MUHAMMAD WAQAS   MUHAMMAD RIAZ", "id": "2638828919", "nationality": "باكستان", "gender": "ذكر", "birth": "1994-06-10", "basic": 1800.0, "housing": 0.0, "commissionFixed": 0.0, "other": 0.0, "job": "عامل تحميل وتنزيل", "join": "2026-04-12", "gosiEligible": true, "transport": 0, "iban": "", "bank": "", "status": "active", "notes": ""}, {"code": "EMP-004", "name": "RIAZ HUSSAIN KHAWAJ MUHAMMAD", "id": "2493129403", "nationality": "باكستان", "gender": "ذكر", "birth": "1977-06-15", "basic": 1500.0, "housing": 0.0, "commissionFixed": 0.0, "other": 0.0, "job": "عامل تحميل وتنزيل", "join": "2021-01-05", "gosiEligible": false, "transport": 0, "iban": "", "bank": "", "status": "active", "notes": ""}, {"code": "EMP-005", "name": "وسيم محمد علي حسين القديمي", "id": "2585079169", "nationality": "اليمن", "gender": "ذكر", "birth": "2002-05-17", "basic": 1700.0, "housing": 500.0, "commissionFixed": 800.0, "other": 0.0, "job": "عامل تحميل وتنزيل", "join": "2025-06-22", "gosiEligible": true, "transport": 0, "iban": "", "bank": "", "status": "active", "notes": ""}, {"code": "EMP-006", "name": "RAEES BABAR   BABAR HUSSAIN", "id": "2562058004", "nationality": "باكستان", "gender": "ذكر", "birth": "2000-03-16", "basic": 1300.0, "housing": 0.0, "commissionFixed": 0.0, "other": 0.0, "job": "عامل تصنيع", "join": "2023-12-25", "gosiEligible": false, "transport": 0, "iban": "", "bank": "", "status": "active", "notes": ""}, {"code": "EMP-007", "name": "بخيته مسعد ابن غالي الحربي", "id": "1110270947", "nationality": "السعودية", "gender": "انثى", "birth": "1999-03-08", "basic": 4000.0, "housing": 0.0, "commissionFixed": 0.0, "other": 0.0, "job": "أخصائي خدمة عملاء", "join": "2024-10-05", "gosiEligible": true, "transport": 0, "iban": "", "bank": "", "status": "active", "notes": ""}, {"code": "EMP-008", "name": "منال ثمر نجم العطياني", "id": "1112398407", "nationality": "السعودية", "gender": "انثى", "birth": "1999-05-09", "basic": 4000.0, "housing": 0.0, "commissionFixed": 0.0, "other": 0.0, "job": "أخصائي تسويق", "join": "2023-02-20", "gosiEligible": false, "transport": 0, "iban": "", "bank": "", "status": "active", "notes": ""}, {"code": "EMP-009", "name": "RASEL   MIA", "id": "2566256067", "nationality": "بنغلادش", "gender": "ذكر", "birth": "2002-10-13", "basic": 1000.0, "housing": 0.0, "commissionFixed": 0.0, "other": 0.0, "job": "عامل تحميل وتنزيل", "join": "2024-05-09", "gosiEligible": false, "transport": 0, "iban": "", "bank": "", "status": "active", "notes": ""}, {"code": "EMP-010", "name": "مصطفي محمد احمد محمد", "id": "2505639225", "nationality": "السودان", "gender": "ذكر", "birth": "1996-08-28", "basic": 1700.0, "housing": 0.0, "commissionFixed": 0.0, "other": 0.0, "job": "عامل تصنيع", "join": "2021-09-19", "gosiEligible": false, "transport": 0, "iban": "", "bank": "", "status": "active", "notes": ""}, {"code": "EMP-011", "name": "KAMRAN HUSSAIN  CHODHRI QURBAN HUSSAIN", "id": "2578124873", "nationality": "باكستان", "gender": "ذكر", "birth": "1987-06-24", "basic": 1300.0, "housing": 0.0, "commissionFixed": 0.0, "other": 0.0, "job": "عامل تصنيع", "join": "2024-04-23", "gosiEligible": false, "transport": 0, "iban": "", "bank": "", "status": "active", "notes": ""}, {"code": "EMP-012", "name": "محمد عبدالله محمد ادم", "id": "2525550980", "nationality": "السودان", "gender": "ذكر", "birth": "1979-01-01", "basic": 3500.0, "housing": 0.0, "commissionFixed": 0.0, "other": 0.0, "job": "عامل ورشة", "join": "2022-04-29", "gosiEligible": false, "transport": 0, "iban": "", "bank": "", "status": "active", "notes": ""}, {"code": "EMP-013", "name": "FAIZAN ASLAM   MUHAMMAD ASLAM", "id": "2610623684", "nationality": "باكستان", "gender": "ذكر", "birth": "2003-03-15", "basic": 1300.0, "housing": 0.0, "commissionFixed": 0.0, "other": 0.0, "job": "عامل تحميل وتنزيل", "join": "2025-06-01", "gosiEligible": true, "transport": 0, "iban": "", "bank": "", "status": "active", "notes": ""}, {"code": "EMP-014", "name": "كريمه درويش ابراهيم الزهراني", "id": "1028348181", "nationality": "السعودية", "gender": "انثى", "birth": "1980-05-15", "basic": 4000.0, "housing": 0.0, "commissionFixed": 0.0, "other": 0.0, "job": "أخصائي تسويق", "join": "2024-10-07", "gosiEligible": false, "transport": 0, "iban": "", "bank": "", "status": "active", "notes": ""}, {"code": "EMP-015", "name": "هدايه مهدي وصيص الحربي", "id": "1071336299", "nationality": "السعودية", "gender": "انثى", "birth": "1990-12-03", "basic": 4000.0, "housing": 0.0, "commissionFixed": 0.0, "other": 0.0, "job": "مندوب مبيعات", "join": "2023-12-27", "gosiEligible": false, "transport": 0, "iban": "", "bank": "", "status": "active", "notes": ""}, {"code": "EMP-016", "name": "رحمه مسعد ابن غالي الحربي", "id": "1069228649", "nationality": "السعودية", "gender": "انثى", "birth": "1990-10-07", "basic": 4000.0, "housing": 0.0, "commissionFixed": 0.0, "other": 0.0, "job": "أخصائي تسويق", "join": "2023-12-27", "gosiEligible": false, "transport": 0, "iban": "", "bank": "", "status": "active", "notes": ""}, {"code": "EMP-017", "name": "هنيه فخري بن فاخر العطياني", "id": "1083445716", "nationality": "السعودية", "gender": "انثى", "birth": "1990-09-25", "basic": 5500.0, "housing": 0.0, "commissionFixed": 0.0, "other": 0.0, "job": "مندوب مبيعات", "join": "2025-06-05", "gosiEligible": true, "transport": 0, "iban": "", "bank": "", "status": "active", "notes": ""}, {"code": "EMP-018", "name": "جمال صلاح رشاد الصياد", "id": "2589563218", "nationality": "مصر", "gender": "ذكر", "birth": "1996-09-03", "basic": 3000.0, "housing": 0.0, "commissionFixed": 0.0, "other": 0.0, "job": "عامل تحميل وتنزيل", "join": "2025-02-19", "gosiEligible": true, "transport": 0, "iban": "", "bank": "", "status": "active", "notes": ""}, {"code": "EMP-019", "name": "ايمان عبدالله عازم العتيبي", "id": "1056892886", "nationality": "السعودية", "gender": "انثى", "birth": "1988-11-11", "basic": 5500.0, "housing": 0.0, "commissionFixed": 0.0, "other": 0.0, "job": "أخصائي تسويق", "join": "2024-01-01", "gosiEligible": false, "transport": 0, "iban": "", "bank": "", "status": "active", "notes": ""}, {"code": "EMP-020", "name": "MUHAMMAD ISHFAQ   KHAN GULL", "id": "2574259657", "nationality": "باكستان", "gender": "ذكر", "birth": "1985-03-10", "basic": 1500.0, "housing": 0.0, "commissionFixed": 0.0, "other": 0.0, "job": "عامل تصنيع", "join": "2024-05-01", "gosiEligible": false, "transport": 0, "iban": "", "bank": "", "status": "active", "notes": ""}, {"code": "EMP-021", "name": "محمد عبد الله فكرى محمد", "id": "2623337108", "nationality": "مصر", "gender": "ذكر", "birth": "1992-07-01", "basic": 2500.0, "housing": 0.0, "commissionFixed": 0.0, "other": 0.0, "job": "عامل تحميل وتنزيل", "join": "2026-02-10", "gosiEligible": true, "transport": 0, "iban": "", "bank": "", "status": "active", "notes": ""}, {"code": "EMP-022", "name": "هدي فخري بن فاخر العطياني", "id": "1083445724", "nationality": "السعودية", "gender": "انثى", "birth": "1990-12-25", "basic": 4000.0, "housing": 0.0, "commissionFixed": 0.0, "other": 0.0, "job": "مندوب مبيعات", "join": "2024-11-15", "gosiEligible": true, "transport": 0, "iban": "", "bank": "", "status": "active", "notes": ""}, {"code": "EMP-023", "name": "دوليه فخري بن فاخر العطياني", "id": "1049224080", "nationality": "السعودية", "gender": "انثى", "birth": "1982-08-30", "basic": 5500.0, "housing": 0.0, "commissionFixed": 0.0, "other": 0.0, "job": "أخصائي تسويق", "join": "2023-01-30", "gosiEligible": false, "transport": 0, "iban": "", "bank": "", "status": "active", "notes": ""}, {"code": "EMP-024", "name": "عبدالرحمن ثمر نجم العطياني", "id": "1042425437", "nationality": "السعودية", "gender": "ذكر", "birth": "1980-09-20", "basic": 7000.0, "housing": 1000.0, "commissionFixed": 0.0, "other": 1000.0, "job": "رئيس تنفيذي", "join": "2019-10-30", "gosiEligible": false, "transport": 0, "iban": "", "bank": "", "status": "active", "notes": ""}, {"code": "EMP-025", "name": "MUHAMMAD SALMAN KHAN MUHAMMAD ISHFAQ KHAN", "id": "2520316437", "nationality": "باكستان", "gender": "ذكر", "birth": "1999-12-11", "basic": 1800.0, "housing": 0.0, "commissionFixed": 0.0, "other": 0.0, "job": "زجّاج", "join": "2022-03-19", "gosiEligible": false, "transport": 0, "iban": "", "bank": "", "status": "active", "notes": ""}, {"code": "EMP-026", "name": "الصديق عبدالله علي ادم", "id": "2499336366", "nationality": "السودان", "gender": "ذكر", "birth": "1993-01-01", "basic": 1700.0, "housing": 0.0, "commissionFixed": 0.0, "other": 0.0, "job": "عامل تصنيع", "join": "2021-04-02", "gosiEligible": false, "transport": 0, "iban": "", "bank": "", "status": "active", "notes": ""}, {"code": "EMP-027", "name": "سامى كمال سعد بحر", "id": "2499336309", "nationality": "السودان", "gender": "ذكر", "birth": "1993-06-24", "basic": 1700.0, "housing": 0.0, "commissionFixed": 0.0, "other": 0.0, "job": "عامل تصنيع", "join": "2021-04-14", "gosiEligible": false, "transport": 0, "iban": "", "bank": "", "status": "active", "notes": ""}, {"code": "EMP-028", "name": "NAVEED ALI   SAEED AHMAD", "id": "2617763137", "nationality": "باكستان", "gender": "ذكر", "birth": "1999-04-17", "basic": 1500.0, "housing": 0.0, "commissionFixed": 0.0, "other": 0.0, "job": "عامل تحميل وتنزيل", "join": "2025-07-31", "gosiEligible": true, "transport": 0, "iban": "", "bank": "", "status": "active", "notes": ""}, {"code": "EMP-029", "name": "IMTIAZ AHMED   RIAZ AHMED", "id": "2623967060", "nationality": "باكستان", "gender": "ذكر", "birth": "1992-07-01", "basic": 1500.0, "housing": 0.0, "commissionFixed": 0.0, "other": 0.0, "job": "عامل تحميل وتنزيل", "join": "2025-12-01", "gosiEligible": true, "transport": 0, "iban": "", "bank": "", "status": "active", "notes": ""}, {"code": "EMP-030", "name": "FARUK   MIA", "id": "2525033680", "nationality": "بنغلادش", "gender": "ذكر", "birth": "1994-01-03", "basic": 1000.0, "housing": 0.0, "commissionFixed": 0.0, "other": 0.0, "job": "عامل تصنيع", "join": "2023-08-02", "gosiEligible": false, "transport": 0, "iban": "", "bank": "", "status": "active", "notes": ""}, {"code": "EMP-031", "name": "MUHAMMAD RIZWAN KHAN ABDULLAH KHAN AWAN", "id": "2492561366", "nationality": "باكستان", "gender": "ذكر", "birth": "1987-07-09", "basic": 2500.0, "housing": 0.1, "commissionFixed": 0.0, "other": 0.1, "job": "سائق سيارة", "join": "2021-11-01", "gosiEligible": false, "transport": 0, "iban": "", "bank": "", "status": "active", "notes": ""}, {"code": "EMP-032", "name": "HUSNAIN AKRAM   MUHAMMAD AKRAM", "id": "2583939141", "nationality": "باكستان", "gender": "ذكر", "birth": "2003-03-16", "basic": 1300.0, "housing": 0.0, "commissionFixed": 0.0, "other": 0.0, "job": "عامل تصنيع", "join": "2024-07-01", "gosiEligible": false, "transport": 0, "iban": "", "bank": "", "status": "active", "notes": ""}, {"code": "EMP-033", "name": "MD RIFAT HOSSEN ANTOR", "id": "2525754806", "nationality": "بنغلادش", "gender": "ذكر", "birth": "2000-05-25", "basic": 1000.0, "housing": 0.0, "commissionFixed": 0.0, "other": 0.0, "job": "عامل تصنيع", "join": "2024-05-01", "gosiEligible": false, "transport": 0, "iban": "", "bank": "", "status": "active", "notes": ""}, {"code": "EMP-034", "name": "لانا عبدالعزيز ثمر العطياني", "id": "1136693841", "nationality": "السعودية", "gender": "انثى", "birth": "2006-04-25", "basic": 4000.0, "housing": 0.0, "commissionFixed": 0.0, "other": 0.0, "job": "مندوب مبيعات", "join": "2024-11-10", "gosiEligible": true, "transport": 0, "iban": "", "bank": "", "status": "active", "notes": ""}, {"code": "EMP-035", "name": "ATIF ALI   MUHAMMAD ARIF", "id": "2594250959", "nationality": "باكستان", "gender": "ذكر", "birth": "1999-07-02", "basic": 1300.0, "housing": 0.0, "commissionFixed": 0.0, "other": 0.0, "job": "عامل تحميل وتنزيل", "join": "2024-11-10", "gosiEligible": true, "transport": 0, "iban": "", "bank": "", "status": "active", "notes": ""}, {"code": "EMP-036", "name": "MUHAMMAD AMJAD JAVED ZAFAR HUSSAIN", "id": "2553497807", "nationality": "باكستان", "gender": "ذكر", "birth": "1980-03-11", "basic": 2000.0, "housing": 0.0, "commissionFixed": 0.0, "other": 0.0, "job": "عامل تصنيع", "join": "2023-12-11", "gosiEligible": false, "transport": 0, "iban": "", "bank": "", "status": "active", "notes": ""}, {"code": "EMP-037", "name": "عاصم على محمد الحسن الحسن", "id": "2578997104", "nationality": "السودان", "gender": "ذكر", "birth": "1984-01-01", "basic": 3000.0, "housing": 0.0, "commissionFixed": 0.0, "other": 0.0, "job": "عامل بناء", "join": "2025-01-11", "gosiEligible": false, "transport": 0, "iban": "", "bank": "", "status": "active", "notes": ""}, {"code": "EMP-038", "name": "FOYSAL   MIAH", "id": "2515976765", "nationality": "بنغلادش", "gender": "ذكر", "birth": "1999-04-23", "basic": 1000.0, "housing": 0.0, "commissionFixed": 0.0, "other": 0.0, "job": "عامل تصنيع", "join": "2023-01-07", "gosiEligible": false, "transport": 0, "iban": "", "bank": "", "status": "active", "notes": ""}, {"code": "EMP-039", "name": "محمد خالد عبدالمؤمن على", "id": "2492650235", "nationality": "مصر", "gender": "ذكر", "birth": "1996-01-18", "basic": 2000.0, "housing": 0.0, "commissionFixed": 0.0, "other": 0.0, "job": "كاتب حسابات", "join": "2024-10-16", "gosiEligible": false, "transport": 0, "iban": "", "bank": "", "status": "active", "notes": ""}, {"code": "EMP-040", "name": "HUSSNAIN ALI   WARIS ALI", "id": "2533281966", "nationality": "باكستان", "gender": "ذكر", "birth": "2000-03-13", "basic": 1300.0, "housing": 0.0, "commissionFixed": 0.0, "other": 0.0, "job": "سائق رافعة شوكية", "join": "2022-11-19", "gosiEligible": false, "transport": 0, "iban": "", "bank": "", "status": "active", "notes": ""}, {"code": "EMP-041", "name": "ميرال فرحان عبدالرحمن المقاطى", "id": "1116154491", "nationality": "السعودية", "gender": "انثى", "birth": "2002-01-06", "basic": 4000.0, "housing": 0.0, "commissionFixed": 0.0, "other": 0.0, "job": "أخصائي خدمة عملاء", "join": "2025-05-01", "gosiEligible": false, "transport": 0, "iban": "", "bank": "", "status": "active", "notes": ""}, {"code": "EMP-042", "name": "منال عياد زحم العتيبي", "id": "1073648444", "nationality": "السعودية", "gender": "انثى", "birth": "1991-04-08", "basic": 4000.0, "housing": 0.0, "commissionFixed": 0.0, "other": 0.0, "job": "مندوب مبيعات", "join": "2025-08-07", "gosiEligible": true, "transport": 0, "iban": "", "bank": "", "status": "active", "notes": ""}, {"code": "EMP-043", "name": "سهى مهنا مطيع الله العتيبي", "id": "1125714392", "nationality": "السعودية", "gender": "انثى", "birth": "1999-12-09", "basic": 4000.0, "housing": 0.0, "commissionFixed": 0.0, "other": 0.0, "job": "مندوب مبيعات", "join": "2025-07-31", "gosiEligible": false, "transport": 0, "iban": "", "bank": "", "status": "active", "notes": ""}, {"code": "EMP-044", "name": "SHAHBAZ KHAN MUHAMMAD ASHFAQ KHAN", "id": "2539142725", "nationality": "باكستان", "gender": "ذكر", "birth": "2001-11-14", "basic": 1300.0, "housing": 0.0, "commissionFixed": 0.0, "other": 0.0, "job": "حدّاد", "join": "2023-02-15", "gosiEligible": false, "transport": 0, "iban": "", "bank": "", "status": "active", "notes": ""}];
+const STORE='jarPayrollFinalV1';
+let data=JSON.parse(localStorage.getItem(STORE)||'null')||{settings:{days:30,hours:8,gosi:9.75,otRate:50,company:'شركة جار الخليج للصناعة',city:'جدة - المدينة الصناعية الثانية',cr:'7014664044',mobile:'0503652042',email:'info@jalkhaleejsa.com'},employees:seededEmployees,periods:[],inputs:{},payrolls:{},deductions:[]};
+data.deductions=data.deductions||[];
+data.activityLog=data.activityLog||[];
+data.settings.cr=data.settings.cr||'7014664044';
+data.settings.mobile=data.settings.mobile||'0503652042';
+data.settings.email=data.settings.email||'info@jalkhaleejsa.com';
+data.settings.currency=data.settings.currency||'ر.س';
+data.settings.payrollPrefix=data.settings.payrollPrefix||'PR';
+data.settings.payslipPrefix=data.settings.payslipPrefix||'PS';
+data.settings.allowNegativeNet=data.settings.allowNegativeNet??false;
+data.settings.requireApproval=data.settings.requireApproval??true;
+data.settings.lockAfterApproval=data.settings.lockAfterApproval??true;
+data.settings.autoBackup=data.settings.autoBackup??false;
+data.settings.showLogo=data.settings.showLogo??true;
+data.settings.printOrientation=data.settings.printOrientation||'landscape';
+data.settings.rounding=data.settings.rounding||2;
+data.settings.maxOvertimeHours=data.settings.maxOvertimeHours||100;
+data.settings.defaultDeductionType=data.settings.defaultDeductionType||'جزاء';
+data.settings.companyAddress=data.settings.companyAddress||'جدة - المدينة الصناعية الثانية';
+data.settings.footerNote=data.settings.footerNote||'هذا التقرير صادر آلياً من نظام إدارة الرواتب';
+data.settings.signature1=data.settings.signature1||'مسؤول الرواتب';
+data.settings.signature2=data.settings.signature2||'المحاسب';
+data.settings.signature3=data.settings.signature3||'اعتماد الإدارة';
+let editIndex=null,bulkRows=[],reportRows=[],editDeductionIndex=null;
+const $=id=>document.getElementById(id), val=id=>$(id).value, num=id=>Number(val(id)||0), money=v=>Number(v||0).toLocaleString('ar-SA',{minimumFractionDigits:data.settings.rounding??2,maximumFractionDigits:data.settings.rounding??2})+' '+(data.settings.currency||'ر.س');
+const months=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const save=()=>{localStorage.setItem(STORE,JSON.stringify(data));refresh()};
+document.querySelectorAll('aside button').forEach(b=>b.onclick=()=>{document.querySelectorAll('aside button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$(b.dataset.page).classList.add('active');if(b.dataset.page==='reports')generateReport();if(b.dataset.page==='payslip')generatePayslip()});
+setInterval(()=>$('clock').textContent=new Date().toLocaleString('ar-SA'),1000);
+
+function init(){if($('dDate'))$('dDate').value=new Date().toISOString().slice(0,10);months.forEach((m,i)=>$('pMonth').add(new Option(m,i+1)));let d=new Date();$('pMonth').value=d.getMonth()+1;$('pYear').value=d.getFullYear();loadSettings();refresh()}
+function refresh(){populateFilters();populatePeriods();renderEmployees();renderPeriods();renderPayroll();renderDashboard();if($('deductionsTable'))renderDeductions();renderQuickDeductionTemplates();renderActivityLog()}
+function unique(field){return [...new Set(data.employees.map(e=>e[field]).filter(Boolean))].sort()}
+function fillSelect(id,items,all='الكل'){let c=$(id).value;$(id).innerHTML=`<option value="">${all}</option>`+items.map(x=>`<option>${x}</option>`).join('');$(id).value=c}
+function populateFilters(){let n=unique('nationality'),j=unique('job');['employeeNatFilter','payNat','rNat'].forEach(id=>fillSelect(id,n));['employeeJobFilter','payJob','rJob'].forEach(id=>fillSelect(id,j));$('iEmployee').innerHTML=data.employees.filter(e=>e.status==='active').map(e=>`<option value="${e.code}">${e.code} - ${e.name}</option>`).join('');$('sEmployee').innerHTML=data.employees.map(e=>`<option value="${e.code}">${e.code} - ${e.name}</option>`).join('')}
+function populatePeriods(){let opts=data.periods.slice().sort((a,b)=>b.key.localeCompare(a.key)).map(p=>`<option value="${p.key}">${months[p.month-1]} ${p.year} - ${p.status}</option>`).join('');['iPeriod','payPeriod','rPeriod','sPeriod','dPeriod','dFilterPeriod'].forEach(id=>{if(!$(id))return;let c=$(id).value;$(id).innerHTML=opts;$(id).value=c||data.periods.at(-1)?.key||''});if($('dEmployee'))$('dEmployee').innerHTML=data.employees.filter(e=>e.status==='active').map(e=>`<option value="${e.code}">${e.code} - ${e.name}</option>`).join('')}
+function employeeFromForm(){return{code:val('eCode').trim(),name:val('eName').trim(),id:val('eId').trim(),nationality:val('eNat').trim(),gender:val('eGender'),birth:val('eBirth'),job:val('eJob').trim(),join:val('eJoin'),basic:num('eBasic'),housing:num('eHousing'),commissionFixed:num('eCommission'),other:num('eOther'),transport:0,iban:val('eIban').trim(),bank:val('eBank').trim(),gosiEligible:val('eGosi')==='yes',status:val('eStatus'),notes:''}}
+function saveEmployee(){let e=employeeFromForm();if(!e.code||!e.name)return alert('أدخل الرقم والاسم');if(data.employees.some((x,i)=>x.code===e.code&&i!==editIndex))return alert('الرقم مستخدم');editIndex===null?data.employees.push(e):data.employees[editIndex]=e;clearEmployee();logActivity('حفظ موظف',e.name);save()}
+function clearEmployee(){editIndex=null;['eCode','eName','eId','eNat','eBirth','eJob','eJoin','eBasic','eHousing','eCommission','eOther','eIban','eBank'].forEach(id=>$(id).value='')}
+function editEmployee(i){editIndex=i;let e=data.employees[i];let m={eCode:'code',eName:'name',eId:'id',eNat:'nationality',eBirth:'birth',eJob:'job',eJoin:'join',eBasic:'basic',eHousing:'housing',eCommission:'commissionFixed',eOther:'other',eIban:'iban',eBank:'bank'};Object.entries(m).forEach(([id,k])=>$(id).value=e[k]||'');$('eGender').value=e.gender;$('eGosi').value=e.gosiEligible?'yes':'no';$('eStatus').value=e.status}
+function renderEmployees(){let q=(val('employeeSearch')||'').toLowerCase(),n=val('employeeNatFilter'),j=val('employeeJobFilter');let rows=data.employees.filter(e=>(!n||e.nationality===n)&&(!j||e.job===j)&&(!q||JSON.stringify(e).toLowerCase().includes(q)));$('employeesTable').innerHTML=rows.map(e=>{let i=data.employees.indexOf(e);return`<tr><td>${e.code}</td><td>${e.name}</td><td>${e.id}</td><td>${e.nationality}</td><td>${e.job}</td><td>${money(e.basic)}</td><td>${money(e.housing)}</td><td>${money(e.commissionFixed)}</td><td>${money(e.other)}</td><td><span class="badge ok">${e.status==='active'?'نشط':'منتهي'}</span></td><td><button onclick="editEmployee(${i})">تعديل</button></td></tr>`}).join('')}
+function previewBulk(){let lines=val('bulkText').trim().split(/\r?\n/).filter(Boolean);bulkRows=lines.map((l,i)=>{let c=l.includes('\t')?l.split('\t'):l.split(',');c=c.map(x=>x.trim().replace(/^"|"$/g,''));if(i===0&&/الرقم/.test(c[0]))return null;let e={code:c[0],name:c[1],id:c[2],nationality:c[3],gender:c[4],birth:c[5],job:c[6],join:c[7],basic:Number(c[8]||0),housing:Number(c[9]||0),commissionFixed:Number(c[10]||0),other:Number(c[11]||0),transport:0,iban:c[12]||'',bank:c[13]||'',gosiEligible:true,status:'active',notes:''};e.duplicate=data.employees.some(x=>x.code===e.code);e.invalid=!e.code||!e.name;return e}).filter(Boolean);$('bulkPreview').innerHTML=bulkRows.map(e=>`<tr><td>${e.code}</td><td>${e.name}</td><td>${e.id}</td><td>${e.nationality}</td><td>${e.job}</td><td>${money(e.basic)}</td><td>${e.invalid?'ناقص':e.duplicate?'مكرر':'جاهز'}</td></tr>`).join('')}
+function importBulk(){previewBulk();let rows=bulkRows.filter(e=>!e.invalid&&!e.duplicate).map(({invalid,duplicate,...x})=>x);if(!rows.length)return alert('لا توجد سجلات جاهزة');data.employees.push(...rows);$('bulkText').value='';save();alert(`تمت إضافة ${rows.length} موظف`)}
+function loadCsv(ev){let f=ev.target.files[0],r=new FileReader();r.onload=()=>{$('bulkText').value=r.result;previewBulk()};r.readAsText(f)}
+function downloadTemplate(){download('\uFEFFالرقم الوظيفي,الاسم,الهوية,الجنسية,الجنس,تاريخ الميلاد,المهنة,تاريخ الالتحاق,الأساسي,السكن,العمولة,بدلات أخرى,الآيبان,البنك\nEMP-100,اسم الموظف,1234567890,السعودية,ذكر,1990-01-01,فني,2026-01-01,3000,750,0,0,SA...,الراجحي','نموذج_الموظفين.csv','text/csv')}
+function createPeriod(){let m=Number(val('pMonth')),y=Number(val('pYear')),key=`${y}-${String(m).padStart(2,'0')}`;if(data.periods.some(p=>p.key===key))return alert('الفترة موجودة');data.periods.push({key,month:m,year:y,status:'مفتوح'});data.inputs[key]={};data.payrolls[key]=[];save()}
+function createCurrentPeriod(){let d=new Date();$('pMonth').value=d.getMonth()+1;$('pYear').value=d.getFullYear();createPeriod()}
+function renderPeriods(){$('periodsTable').innerHTML=data.periods.slice().sort((a,b)=>b.key.localeCompare(a.key)).map(p=>{let t=totals(data.payrolls[p.key]||[]);return`<tr><td>${months[p.month-1]} ${p.year}</td><td>${p.status}</td><td>${(data.payrolls[p.key]||[]).length}</td><td>${money(t.gross)}</td><td>${money(t.ded)}</td><td>${money(t.net)}</td></tr>`}).join('')}
+function loadInput(){let m=data.inputs[val('iPeriod')]?.[val('iEmployee')]||{},map={iAbs:'absence',iUnpaid:'unpaid',iOt:'overtime',iComm:'commission',iBonus:'bonus',iExtra:'extra',iLoan:'loan',iPenalty:'penalty',iOtherDed:'otherDed',iPos:'positive',iNeg:'negative'};Object.entries(map).forEach(([id,k])=>$(id).value=m[k]||'')}
+function saveInput(){let key=val('iPeriod'),code=val('iEmployee');data.inputs[key]||={};data.inputs[key][code]={absence:num('iAbs'),unpaid:num('iUnpaid'),overtime:num('iOt'),commission:num('iComm'),bonus:num('iBonus'),extra:num('iExtra'),loan:num('iLoan'),penalty:num('iPenalty'),otherDed:num('iOtherDed'),positive:num('iPos'),negative:num('iNeg')};save();alert('تم الحفظ')}
+function calc(e,key){let m=data.inputs[key]?.[e.code]||{},s=data.settings,fixed=e.basic+e.housing+e.commissionFixed+e.other,monthlyHours=s.days*s.hours,abs=(fixed/s.days)*(m.absence||0),unpaid=(fixed/s.days)*(m.unpaid||0),ot=((fixed/monthlyHours)+(e.basic/monthlyHours)*(s.otRate/100))*Math.min((m.overtime||0),(s.maxOvertimeHours||9999)),variable=(m.commission||0)+(m.bonus||0)+(m.extra||0)+(m.positive||0),gross=fixed+ot+variable,gosi=e.gosiEligible?(e.basic+e.housing)*(s.gosi/100):0,registeredDeductions=data.deductions.filter(d=>d.period===key&&d.employeeCode===e.code).reduce((sum,d)=>sum+Number(d.amount||0),0),otherD=(m.loan||0)+(m.penalty||0)+(m.otherDed||0)+(m.negative||0)+registeredDeductions,ded=abs+unpaid+gosi+otherD;let net=gross-ded;if(!s.allowNegativeNet&&net<0)net=0;return{...e,fixed,overtime:ot,variable,gross,absenceDed:abs,unpaidDed:unpaid,gosi,otherD,registeredDeductions,deductions:ded,net,input:m}}
+function processPayroll(){let key=val('payPeriod');if(!key)return alert('اختر فترة');data.payrolls[key]=data.employees.filter(e=>e.status==='active').map(e=>calc(e,key));logActivity('معالجة مسير',key);save();alert('تمت المعالجة تلقائياً')}
+function approvePayroll(){let p=data.periods.find(x=>x.key===val('payPeriod'));if(p){p.status='معتمد';save()}}
+function totals(rows){return rows.reduce((a,r)=>({gross:a.gross+r.gross,ded:a.ded+r.deductions,net:a.net+r.net,ot:a.ot+r.overtime}),{gross:0,ded:0,net:0,ot:0})}
+function filteredPayroll(){let rows=data.payrolls[val('payPeriod')]||[],q=(val('paySearch')||'').toLowerCase(),n=val('payNat'),j=val('payJob');return rows.filter(r=>(!n||r.nationality===n)&&(!j||r.job===j)&&(!q||`${r.name} ${r.code}`.toLowerCase().includes(q)))}
+function renderPayroll(){let rows=filteredPayroll();$('payrollTable').innerHTML=rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.name}</td><td>${money(r.basic)}</td><td>${money(r.fixed)}</td><td>${money(r.overtime)}</td><td>${money(r.variable)}</td><td>${money(r.gross)}</td><td>${money(r.absenceDed+r.unpaidDed)}</td><td>${money(r.otherD)}</td><td>${money(r.gosi)}</td><td>${money(r.net)}</td></tr>`).join('');let t=totals(rows);$('payrollFoot').innerHTML=`<tr><th colspan="6">الإجمالي</th><th>${money(t.gross)}</th><th colspan="3">${money(t.ded)}</th><th>${money(t.net)}</th></tr>`}
+function renderDashboard(){let active=data.employees.filter(e=>e.status==='active'),fixed=active.reduce((s,e)=>s+e.basic+e.housing+e.commissionFixed+e.other,0),last=data.periods.slice().sort((a,b)=>b.key.localeCompare(a.key))[0],t=totals(last?data.payrolls[last.key]||[]:[]);$('dEmp').textContent=active.length;$('dFixed').textContent=money(fixed);$('dNet').textContent=money(t.net);$('dDed').textContent=money(t.ded);$('dashboardInfo').innerHTML=`<div class="summary-grid"><div>السعوديون<b>${active.filter(e=>e.nationality.includes('السعودية')).length}</b></div><div>غير السعوديين<b>${active.filter(e=>!e.nationality.includes('السعودية')).length}</b></div><div>المهن المختلفة<b>${unique('job').length}</b></div><div>متوسط الأساسي<b>${money(active.reduce((s,e)=>s+e.basic,0)/(active.length||1))}</b></div></div>`}
+function baseReportRows(){let rows=data.payrolls[val('rPeriod')]||[],n=val('rNat'),j=val('rJob'),q=(val('rSearch')||'').toLowerCase();return rows.filter(r=>(!n||r.nationality===n)&&(!j||r.job===j)&&(!q||JSON.stringify(r).toLowerCase().includes(q)))}
+function reportHeader(title,p,rows){let t=totals(rows),s=data.settings;return`<div class="report-header"><div><div class="company">${s.company}</div><div>${s.city||''}</div><div>السجل التجاري: ${s.cr||''}</div><div>الجوال: ${s.mobile||''} | البريد: ${s.email||''}</div></div><div class="meta">التقرير: ${title}<br>الفترة: ${p?months[p.month-1]+' '+p.year:'—'}<br>تاريخ الطباعة: ${new Date().toLocaleDateString('ar-SA')}</div></div><h2 style="text-align:center;color:#17365d">${title}</h2><div class="summary-grid"><div>عدد السجلات<b>${rows.length}</b></div><div>الاستحقاقات<b>${money(t.gross)}</b></div><div>الاستقطاعات<b>${money(t.ded)}</b></div><div>الصافي<b>${money(t.net)}</b></div></div>`}
+function makeTable(headers,rows,moneyCols=[]){return`<div class="table-wrap"><table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((v,i)=>`<td>${moneyCols.includes(i)?money(v):v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+function generateReport(){let type=val('rType'),p=data.periods.find(x=>x.key===val('rPeriod')),rows=baseReportRows(),title=$('rType').selectedOptions[0].text,body='';reportRows=[];
+if(type==='summary'){let t=totals(rows);body=`<div class="summary-grid"><div>عدد الموظفين<b>${rows.length}</b></div><div>إجمالي الإضافي<b>${money(t.ot)}</b></div><div>متوسط الصافي<b>${money(t.net/(rows.length||1))}</b></div><div>أعلى صافي<b>${money(Math.max(0,...rows.map(r=>r.net)))}</b></div></div>`;reportRows=rows.map(r=>[r.code,r.name,r.gross,r.deductions,r.net])}
+if(type==='detailed'){let rr=rows.map(r=>[r.code,r.name,r.nationality,r.job,r.fixed,r.overtime,r.variable,r.gross,r.deductions,r.net]);body=makeTable(['الرقم','الموظف','الجنسية','المهنة','الثابت','الإضافي','المتغير','الاستحقاقات','الاستقطاعات','الصافي'],rr,[4,5,6,7,8,9]);reportRows=rr}
+if(type==='deductions'){let rr=rows.map(r=>[r.code,r.name,r.absenceDed,r.unpaidDed,r.otherD,r.gosi,r.deductions]);body=makeTable(['الرقم','الموظف','غياب','إجازة','أخرى','تأمينات','الإجمالي'],rr,[2,3,4,5,6]);reportRows=rr}
+if(type==='overtime'){let rr=rows.map(r=>[r.code,r.name,r.job,r.input.overtime||0,r.overtime]);body=makeTable(['الرقم','الموظف','المهنة','الساعات','القيمة'],rr,[4]);reportRows=rr}
+if(type==='bank'){let rr=rows.map(r=>[r.code,r.name,r.id,r.iban||'',r.bank||'',r.net]);body=makeTable(['الرقم','الموظف','الهوية','الآيبان','البنك','صافي التحويل'],rr,[5]);reportRows=rr}
+if(type==='gosi'){let rr=rows.filter(r=>r.gosiEligible).map(r=>[r.code,r.name,r.id,r.basic+r.housing,r.gosi]);body=makeTable(['الرقم','الموظف','الهوية','الأجر الخاضع','استقطاع الموظف'],rr,[3,4]);reportRows=rr}
+if(type==='employees'){let rr=data.employees.map(e=>[e.code,e.name,e.id,e.nationality,e.gender,e.job,e.join,e.basic,e.housing,e.commissionFixed,e.other]);body=makeTable(['الرقم','الاسم','الهوية','الجنسية','الجنس','المهنة','الالتحاق','الأساسي','السكن','العمولة','البدلات'],rr,[7,8,9,10]);reportRows=rr;rows=data.employees.map(e=>({gross:e.basic+e.housing+e.commissionFixed+e.other,deductions:0,net:e.basic+e.housing+e.commissionFixed+e.other,overtime:0}))}
+if(type==='nationality'){let groups={};rows.forEach(r=>{groups[r.nationality]||=[];groups[r.nationality].push(r)});let rr=Object.entries(groups).map(([k,v])=>{let t=totals(v);return[k,v.length,t.gross,t.ded,t.net]});body=makeTable(['الجنسية','عدد الموظفين','الاستحقاقات','الاستقطاعات','الصافي'],rr,[2,3,4]);reportRows=rr}
+if(type==='jobs'){let groups={};rows.forEach(r=>{groups[r.job]||=[];groups[r.job].push(r)});let rr=Object.entries(groups).map(([k,v])=>{let t=totals(v);return[k,v.length,t.gross,t.ded,t.net]});body=makeTable(['المهنة','عدد الموظفين','الاستحقاقات','الاستقطاعات','الصافي'],rr,[2,3,4]);reportRows=rr}
+$('reportContent').innerHTML=reportHeader(title,p,rows)+body+`<div class="signature"><span>إعداد مسؤول الرواتب</span><span>مراجعة المحاسب</span><span>اعتماد الإدارة</span></div><div class="report-footer"><span>${data.settings.company} | س.ت ${data.settings.cr||""}</span><span>${data.settings.mobile||""} | ${data.settings.email||""}</span></div>`}
+function exportReport(){if(!reportRows.length)return alert('أنشئ التقرير أولاً');download('\uFEFF'+reportRows.map(r=>r.join(',')).join('\n'),'تقرير_الرواتب.csv','text/csv')}
+function generatePayslip(){let p=data.periods.find(x=>x.key===val('sPeriod')),r=(data.payrolls[val('sPeriod')]||[]).find(x=>x.code===val('sEmployee'));if(!p||!r)return $('slipContent').innerHTML='<div class="notice">لا توجد بيانات.</div>';$('slipContent').innerHTML=reportHeader('كشف راتب موظف',p,[r])+makeTable(['البيان','القيمة','الاستقطاع','القيمة'],[['الراتب والبدلات',r.fixed,'خصم الغياب',r.absenceDed],['الإضافي',r.overtime,'خصم الإجازة',r.unpaidDed],['العمولات والحوافز',r.variable,'خصومات أخرى',r.otherD],['إجمالي الاستحقاقات',r.gross,'التأمينات',r.gosi],['صافي الراتب',r.net,'','']],[1,3])+`<div class="signature"><span>توقيع الموظف</span><span>مسؤول الرواتب</span><span>اعتماد الإدارة</span></div>`}
+
+function clearDeductionForm(){
+  editDeductionIndex=null;
+  ['dAmount','dReference','dReason'].forEach(id=>$(id).value='');
+  $('dDate').value=new Date().toISOString().slice(0,10);
+  $('dType').value='جزاء';
+}
+function saveDeduction(){
+  const record={
+    period:val('dPeriod'),
+    employeeCode:val('dEmployee'),
+    type:val('dType'),
+    amount:num('dAmount'),
+    date:val('dDate'),
+    reference:val('dReference').trim(),
+    reason:val('dReason').trim()
+  };
+  if(!record.period||!record.employeeCode||record.amount<=0)return alert('اختر الفترة والموظف وأدخل قيمة الخصم');
+  if(editDeductionIndex===null)data.deductions.push(record);else data.deductions[editDeductionIndex]=record;logActivity('حفظ خصم',record.employeeCode+' - '+record.type);
+  clearDeductionForm();save();alert('تم حفظ الخصم وربطه بالمسير الشهري');
+}
+function editDeduction(i){
+  editDeductionIndex=i;const d=data.deductions[i];
+  $('dPeriod').value=d.period;$('dEmployee').value=d.employeeCode;$('dType').value=d.type;
+  $('dAmount').value=d.amount;$('dDate').value=d.date;$('dReference').value=d.reference||'';$('dReason').value=d.reason||'';
+}
+function deleteDeduction(i){
+  if(confirm('حذف سجل الخصم؟')){data.deductions.splice(i,1);save()}
+}
+function filteredDeductions(){
+  const p=val('dFilterPeriod'),t=val('dFilterType'),q=(val('dSearch')||'').toLowerCase();
+  return data.deductions.filter(d=>{
+    const e=data.employees.find(x=>x.code===d.employeeCode)||{};
+    return (!p||d.period===p)&&(!t||d.type===t)&&(!q||`${e.name||''} ${d.employeeCode} ${d.reason||''} ${d.reference||''}`.toLowerCase().includes(q));
+  });
+}
+function renderDeductions(){
+  if(!$('deductionsTable'))return;
+  const rows=filteredDeductions();
+  $('deductionsTable').innerHTML=rows.map((d,idx)=>{
+    const e=data.employees.find(x=>x.code===d.employeeCode)||{};
+    const originalIndex=data.deductions.indexOf(d);
+    const p=data.periods.find(x=>x.key===d.period);
+    const pname=p?months[p.month-1]+' '+p.year:d.period;
+    return `<tr><td>${idx+1}</td><td>${pname}</td><td>${d.employeeCode}</td><td>${e.name||''}</td><td>${d.type}</td><td>${money(d.amount)}</td><td>${d.date||''}</td><td>${d.reference||''}</td><td>${d.reason||''}</td><td class="no-print"><button onclick="editDeduction(${originalIndex})">تعديل</button> <button onclick="deleteDeduction(${originalIndex})">حذف</button></td></tr>`;
+  }).join('');
+  const total=rows.reduce((s,d)=>s+Number(d.amount||0),0);
+  const employees=new Set(rows.map(d=>d.employeeCode)).size;
+  $('deductionsFoot').innerHTML=`<tr><th colspan="5">الإجمالي</th><th>${money(total)}</th><th colspan="4"></th></tr>`;
+  $('deductionSummary').innerHTML=`<div>عدد سجلات الخصم<b>${rows.length}</b></div><div>عدد الموظفين<b>${employees}</b></div><div>إجمالي الخصومات<b>${money(total)}</b></div><div>متوسط الخصم<b>${money(rows.length?total/rows.length:0)}</b></div>`;
+}
+function exportDeductionsCsv(){
+  const rows=filteredDeductions();
+  if(!rows.length)return alert('لا توجد بيانات للتصدير');
+  const csv='\uFEFFالفترة,الرقم الوظيفي,الموظف,نوع الخصم,القيمة,التاريخ,المرجع,السبب\n'+rows.map(d=>{
+    const e=data.employees.find(x=>x.code===d.employeeCode)||{};
+    return [d.period,d.employeeCode,e.name||'',d.type,d.amount,d.date||'',d.reference||'',(d.reason||'').replace(/,/g,' ')].join(',');
+  }).join('\n');
+  download(csv,'تقرير_الخصومات_الشهرية.csv','text/csv');
+}
+
+
+function logActivity(action,details=''){
+  data.activityLog=data.activityLog||[];
+  data.activityLog.unshift({time:new Date().toLocaleString('ar-SA'),action,details});
+  data.activityLog=data.activityLog.slice(0,200);
+  localStorage.setItem(STORE,JSON.stringify(data));
+}
+function renderActivityLog(){
+  if(!$('activityLogTable'))return;
+  $('activityLogTable').innerHTML=(data.activityLog||[]).map(x=>`<tr><td>${x.time}</td><td>${x.action}</td><td>${x.details||''}</td></tr>`).join('');
+}
+function clearActivityLog(){
+  if(confirm('مسح سجل النشاط؟')){data.activityLog=[];save();renderActivityLog()}
+}
+function addQuickDeductionTemplate(){
+  data.settings.quickDeductionTemplates=data.settings.quickDeductionTemplates||[];
+  const item={name:val('quickDedName').trim(),type:val('quickDedType'),amount:num('quickDedAmount')};
+  if(!item.name)return alert('أدخل اسم القالب');
+  data.settings.quickDeductionTemplates.push(item);
+  $('quickDedName').value='';$('quickDedAmount').value='';
+  logActivity('إضافة قالب خصم',item.name);
+  save();renderQuickDeductionTemplates();
+}
+function renderQuickDeductionTemplates(){
+  if(!$('quickDeductionTemplates'))return;
+  const rows=data.settings.quickDeductionTemplates||[];
+  $('quickDeductionTemplates').innerHTML=rows.map((x,i)=>`<tr><td>${x.name}</td><td>${x.type}</td><td>${money(x.amount)}</td><td><button onclick="removeQuickDeductionTemplate(${i})">حذف</button></td></tr>`).join('');
+}
+function removeQuickDeductionTemplate(i){
+  data.settings.quickDeductionTemplates.splice(i,1);
+  logActivity('حذف قالب خصم','');
+  save();renderQuickDeductionTemplates();
+}
+function resetSettingsDefaults(){
+  if(!confirm('استعادة الإعدادات الافتراضية؟'))return;
+  Object.assign(data.settings,{
+    days:30,hours:8,gosi:9.75,otRate:50,maxOvertimeHours:100,rounding:2,
+    allowNegativeNet:false,requireApproval:true,lockAfterApproval:true,
+    payrollPrefix:'PR',payslipPrefix:'PS',printOrientation:'landscape',
+    showLogo:true,autoBackup:false,defaultDeductionType:'جزاء',
+    footerNote:'هذا التقرير صادر آلياً من نظام إدارة الرواتب',
+    signature1:'مسؤول الرواتب',signature2:'المحاسب',signature3:'اعتماد الإدارة'
+  });
+  logActivity('استعادة الإعدادات الافتراضية','');
+  save();loadSettings();
+}
+
+function saveSettings(){
+  data.settings={
+    ...data.settings,
+    days:num('setDays'),hours:num('setHours'),gosi:num('setGosi'),otRate:num('setOt'),
+    maxOvertimeHours:num('setMaxOt'),rounding:Number(val('setRounding')||2),
+    allowNegativeNet:val('setNegative')==='yes',
+    requireApproval:val('setRequireApproval')==='yes',
+    lockAfterApproval:val('setLockApproval')==='yes',
+    payrollPrefix:val('setPayrollPrefix').trim()||'PR',
+    payslipPrefix:val('setPayslipPrefix').trim()||'PS',
+    printOrientation:val('setOrientation'),
+    showLogo:val('setShowLogo')==='yes',
+    autoBackup:val('setAutoBackup')==='yes',
+    backupReminderDays:num('setBackupDays')||7,
+    defaultDeductionType:val('setDefaultDeduction'),
+    company:val('setCompany'),city:val('setCity'),companyAddress:val('setAddress'),
+    cr:val('setCr'),mobile:val('setMobile'),email:val('setEmail'),
+    currency:val('setCurrency')||'ر.س',footerNote:val('setFooter'),
+    signature1:val('setSignature1'),signature2:val('setSignature2'),signature3:val('setSignature3')
+  };
+  logActivity('تحديث الإعدادات','تم حفظ إعدادات النظام');
+  save();loadSettings();alert('تم حفظ الإعدادات');
+}
+function loadSettings(){
+  let s=data.settings;
+  const map={
+    setDays:s.days,setHours:s.hours,setGosi:s.gosi,setOt:s.otRate,setMaxOt:s.maxOvertimeHours,
+    setRounding:s.rounding,setNegative:s.allowNegativeNet?'yes':'no',
+    setRequireApproval:s.requireApproval?'yes':'no',setLockApproval:s.lockAfterApproval?'yes':'no',
+    setPayrollPrefix:s.payrollPrefix,setPayslipPrefix:s.payslipPrefix,
+    setOrientation:s.printOrientation,setShowLogo:s.showLogo?'yes':'no',
+    setAutoBackup:s.autoBackup?'yes':'no',setBackupDays:s.backupReminderDays||7,
+    setDefaultDeduction:s.defaultDeductionType,setCompany:s.company,setCity:s.city,
+    setAddress:s.companyAddress,setCr:s.cr,setMobile:s.mobile,setEmail:s.email,
+    setCurrency:s.currency,setFooter:s.footerNote,setSignature1:s.signature1,
+    setSignature2:s.signature2,setSignature3:s.signature3
+  };
+  Object.entries(map).forEach(([id,v])=>{if($(id))$(id).value=v??''});
+  if($('settingsNotice'))$('settingsNotice').textContent=s.autoBackup?'تنبيه النسخ الاحتياطي مفعّل. يُنصح بتنزيل نسخة دورية من صفحة النسخ الاحتياطي.':'تنبيه النسخ الاحتياطي غير مفعّل.';
+  renderQuickDeductionTemplates();renderActivityLog();
+}
+function printPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('print-page'));$(id).classList.add('print-page');window.print()}
+function backup(){download(JSON.stringify(data,null,2),'نسخة_احتياطية_الرواتب.json','application/json')}
+function restore(ev){let f=ev.target.files[0],r=new FileReader();r.onload=()=>{data=JSON.parse(r.result);save();loadSettings()};r.readAsText(f)}
+function download(content,name,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();URL.revokeObjectURL(a.href)}
+init();
+</script></body></html>
